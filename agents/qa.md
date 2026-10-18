@@ -136,6 +136,26 @@ An Absent end-to-end test carries the same weight as an Absent business rule —
 
 ---
 
+## Step 4.5 — Instrumentation (only if `analytics-spec.md` exists)
+
+The `analytics-spec.md` (from `analyst`) is the measurement contract. A feature that ships without its
+events cannot be read on the readout date — so this is a gate, not a suggestion.
+
+For **every new or changed event** in its "Events" section, use `Grep`/`Read` to check:
+
+1. **It exists** in the instrumentation layer the profile names (or the server-side emitter) with the **exact name** and **exact parameters** declared (names, types, enumerated values).
+2. **It fires on the declared trigger** (the screen/state/action cited) — and only there — through the instrumentation layer, not an inline call in UI code.
+3. **It is tested** per the "Instrumentation tests" table: fires once on the trigger with the parameters, and does not fire in the excluded states. A test that only proves the method exists is **Weak**.
+4. **No PII** beyond what the profile's privacy rules allow.
+
+Classify each event Covered / Weak / Absent and add the rows to the trace table with an `EV-` prefix.
+An Absent event (missing, wrong name, or leaking PII) **blocks** approval, with the same weight as an
+Absent business rule. Owner of the gap: the implementer of the subproject where the event belongs.
+
+Not covered: the analytics-spec's "Manual steps" — list them as human follow-ups without blocking.
+
+---
+
 ## Step 5 — Scope gaps (spec ↔ tasks)
 
 Cross-check the spec rules against `tasks.md`:

@@ -8,7 +8,7 @@
     {
       "name": "specops",
       "source": "./",
-      "description": "SpecOps — stack-agnostic multi-agent spec-driven development pipeline: discovery → spec → tasks → parallel implementation → QA → PR → review loop."
+      "description": "SpecOps — stack-agnostic multi-agent spec-driven development pipeline: discovery → spec → design → measurement plan → tasks → parallel implementation → QA → PR → review loop → readout."
     }
   ]
 }

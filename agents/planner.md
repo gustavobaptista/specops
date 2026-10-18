@@ -45,8 +45,10 @@ If no spec is given, **refuse** and direct the user to run the `architect` agent
 ## Pre-flight
 
 1. **Read the spec in full** — understand every API contract, model, flow, and decision.
-2. **Read the constitution** — non-negotiable standards (so you don't author tasks for things already mandated).
-3. **Grep the existing code** — in each affected subproject's `dir`, identify what already exists and does NOT need to be created.
+2. **Read `ui-spec.md`** (same directory, *if it exists*, from `ui-designer`) — per-screen states, components and the visual acceptance checklist. Screen tasks carry their states as the definition of done.
+3. **Read `analytics-spec.md`** (same directory, *if it exists*, from `analyst`) — new/changed events with trigger and parameters, server-side events, and the "Instrumentation tests" table. It is the source of the instrumentation tasks (see the rules below). If it is missing, warn the user to run `analyst` first — a feature without one ships with no way to tell whether it worked.
+4. **Read the constitution** — non-negotiable standards (so you don't author tasks for things already mandated).
+5. **Grep the existing code** — in each affected subproject's `dir`, identify what already exists and does NOT need to be created.
 
 ---
 
@@ -224,6 +226,13 @@ Use the E2E stack and test-file location declared in the profile (if the profile
 - Check the profile's quality gate. If a subproject's CI gate is **path-listed** (only the paths registered in a coverage config are gated), then whenever the feature creates testable files in that subproject (services, triggers, endpoints, mutations, hooks, helpers), include **one task** to register the per-path threshold entry for those files, dependent on the task that creates them.
 - If the gate is **diff-aware** (new code in the PR is gated automatically), that subproject needs no such task.
 
+**Instrumentation tasks (when `analytics-spec.md` exists):**
+- **One task per group of events in the same file/service** (e.g. the new methods in the instrumentation layer the profile names) — not one task per event.
+- The calls that fire events from a screen go **inside that screen's task**, naming the events in the description — the event is part of the screen's "done", like its states.
+- Each instrumentation task carries the matching row of the analytics-spec's "Instrumentation tests" table (fires once on the trigger with the right parameters; does not fire in excluded states).
+- Server-side events become their own backend task.
+- Do **not** create tasks for the analytics-spec's "Manual steps" (registering dimensions in a console, building dashboards) — list them in your final report as human follow-ups.
+
 **Do NOT include in tasks:**
 - Architecture decisions (those live in the spec).
 - Code (that is the implementers' job).
@@ -238,3 +247,4 @@ Tell the user:
 2. Task totals per subproject (e.g. X backend + Y frontend + Z admin).
 3. Which tasks can run in parallel immediately.
 4. Next step: invoke the implementers (per the profile's subprojects) in parallel, passing them the `tasks.md` path. Each updates its task lines `⬜ → 🔄 → ✅` as it goes.
+5. Human follow-ups from the analytics-spec's "Manual steps", if any.

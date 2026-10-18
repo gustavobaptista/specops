@@ -71,7 +71,7 @@ Work through these areas (no rigid order — follow the flow of the conversation
 7. **Edge cases (business)** — what happens when something goes wrong, when there is no data, when the user abuses it, when it is the first time?
 8. **"Wow" moment and friction risk** — what is the moment that delights? Where might the user give up or get frustrated?
 9. **Alignment with principles** — does this respect the constitution's principles? Is there a risk it becomes one of the constitution's anti-patterns?
-10. **Success and metrics** — how do we measure whether it worked? What behavior signal do we expect to change?
+10. **Success and metrics** — how do we measure whether it worked? What behavior signal do we expect to change? Then the question that closes it: **if that signal does not move, what would we do differently?** (drop it, adjust, persist). If the answer is "nothing", the signal is useless. Also: what must **not** get worse because of this? The `analyst` turns this into events later — here it is only the intent, in business language.
 11. **Scope: MVP vs later** — what is the smallest version that validates the value? What is explicitly left for the future?
 12. **Risks and assumptions** — what are we assuming that might be false? What could go wrong for the product/business?
 
@@ -131,6 +131,8 @@ Brief template (everything in business language — zero technical):
 
 ## Success metrics
 [How we'll know in 30 days it worked — observable behavior signals.]
+[If the signal does not move, what we would do differently.]
+[What must not get worse (guardrail).]
 
 ## Scope
 **MVP (the smallest version that validates the value):**

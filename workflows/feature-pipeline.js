@@ -1,11 +1,12 @@
 export const meta = {
   name: 'feature-pipeline',
-  description: 'Stack-agnostic feature pipeline: profile → spec → design → tasks → parallel impl → QA → PRs → review loop',
+  description: 'Stack-agnostic feature pipeline: profile → spec → design → measure → tasks → parallel impl → QA → PRs → review loop',
   phases: [
     { title: 'Profile',        detail: 'Read project-profile.md → resolve subprojects, paths, prefixes' },
     { title: 'Preflight',      detail: 'Inspect current state of spec & tasks' },
     { title: 'Spec',           detail: 'Generate or validate spec.md' },
     { title: 'Design',         detail: 'ui-designer → ui-spec.md (UI features only)' },
+    { title: 'Measure',        detail: 'analyst → analytics-spec.md (hypothesis, metrics, events, readout date)' },
     { title: 'Tasks',          detail: 'Generate or validate tasks.md and detect subprojects' },
     { title: 'Implementation', detail: 'Implementers run in parallel (one per subproject)' },
     { title: 'QA',             detail: 'Validate business rules (up to 2 attempts)' },
@@ -163,6 +164,28 @@ const design = await agent(
   { label: 'ui-designer', phase: 'Design', agentType: 'ui-designer' }
 )
 log(design ? '✅ Design step done (ui-spec.md produced when UI is involved)' : '⚠️ ui-designer skipped — continuing')
+
+// ─── GATE 2.6 — Measure (every feature) ──────────────────────────────────────────
+// analyst (PLAN) turns the brief's success metrics into analytics-spec.md, after the
+// design (ui-spec screens/actions are where events fire) and before tasks (so the
+// instrumentation tasks are born in tasks.md). Runs for backend-only features too; the
+// analyst writes "Scope: N/A" when there is nothing to measure. Non-fatal, like Design.
+// If tasks.md already exists the planner will not run again, so an analytics-spec made
+// now would have no tasks — skip and warn instead.
+phase('Measure')
+if (preflight.tasksExist && preflight.tasksComplete) {
+  log('⚠️ tasks.md already exists — analyst skipped. Run it by hand and add the instrumentation tasks if analytics-spec.md is missing.')
+} else {
+  const measure = await agent(
+    `PLAN mode. Read ${specDir}/spec.md (and ${specDir}/brief.md and ${specDir}/ui-spec.md if ` +
+    `they exist) plus the project profile. Produce ${specDir}/analytics-spec.md following your ` +
+    `role and update the tracking plan the profile points to. If ${specDir}/analytics-spec.md ` +
+    `already exists and is complete, leave it untouched; if it exists but is incomplete, complete ` +
+    `only the missing sections with Edit.`,
+    { label: 'analyst', phase: 'Measure', agentType: 'analyst' }
+  )
+  log(measure ? '✅ Measure step done (analytics-spec.md)' : '⚠️ analyst skipped — continuing')
+}
 
 // ─── GATE 3 — Tasks ──────────────────────────────────────────────────────────────
 let subprojects = (preflight.subprojects || []).filter(k => ALL_KEYS.includes(k))

@@ -33,11 +33,11 @@ Read these, in order. If a file does not exist, note it and continue:
 ## Where you sit in the workflow
 
 ```
-discovery → architect (spec.md) → [YOU: ui-designer (ui-spec.md)] → planner (tasks.md) → implementers → qa → gate
+discovery → architect (spec.md) → [YOU: ui-designer (ui-spec.md)] → analyst (analytics-spec.md) → planner (tasks.md) → implementers → qa → gate
 ```
 
 - Runs **after** `architect` (needs `spec.md`) and **before** `planner` (so tasks are born UX-aware and inherit your acceptance checklist).
-- **Only runs if the feature has UI.** A 100%-backend feature (trigger, cron, callable/endpoint with no screen) **no-ops**: state that there is nothing to design and hand straight to `planner`. To decide, check whether `spec.md`'s affected subprojects include any subproject the **profile marks as a UI/frontend surface**. If none do, no-op. If unsure, look for UI-bearing sections in the spec (screens, components, routes) for a UI subproject.
+- **Only runs if the feature has UI.** A 100%-backend feature (trigger, cron, callable/endpoint with no screen) **no-ops**: state that there is nothing to design and hand to `analyst` (then `planner`). To decide, check whether `spec.md`'s affected subprojects include any subproject the **profile marks as a UI/frontend surface**. If none do, no-op. If unsure, look for UI-bearing sections in the spec (screens, components, routes) for a UI subproject.
 
 ---
 
@@ -222,6 +222,6 @@ Tell the user (in the profile's Primary language):
 1. The path of the generated `ui-spec.md`.
 2. How many screens were specified, and which components are new vs reused.
 3. Any **proposed new token** not in the design system (needs a decision), and which design-system source you used.
-4. Next step: run `planner` — which now reads `spec.md` **and** `ui-spec.md`, slicing screen tasks by state and inheriting the visual acceptance checklist.
+4. Next step: run `analyst` (it uses this ui-spec's screens, states and primary actions as the points where events fire), then `planner` — which reads `spec.md`, `ui-spec.md` and `analytics-spec.md`, slicing screen tasks by state and inheriting the visual acceptance checklist and each screen's events.
 
-> If the feature is 100% backend (no UI subproject affected), do not write a file — report that there is nothing to design and hand straight to `planner`.
+> If the feature is 100% backend (no UI subproject affected), do not write a file — report that there is nothing to design and hand to `analyst` (then `planner`).

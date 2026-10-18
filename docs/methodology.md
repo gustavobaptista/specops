@@ -11,6 +11,7 @@ are personas, not phases — the slash commands (verbs) are a separate namespace
 | **discovery** | interviews the PO in business language | `brief.md` |
 | **architect** | designs the technical spec | `spec.md` |
 | **ui-designer** | designs the UI contract *(UI features only)* | `ui-spec.md` |
+| **analyst** | plans what the feature measures; reads the result after release | `analytics-spec.md` + readout |
 | **planner** | breaks the spec into atomic tasks | `tasks.md` |
 | **implementer** (×N) | builds one subproject | code + tests |
 | **qa** | validates every business rule has impl + test | gate verdict |
@@ -25,20 +26,40 @@ are personas, not phases — the slash commands (verbs) are a separate namespace
 3. **ui-designer** *(UI features only)* — turns the spec into a `ui-spec.md`: visual
    hierarchy, screen states (loading/empty/error/populated), a low-fi wireframe, applied
    design-system tokens, and a verifiable visual acceptance checklist. Backend-only
-   features skip it and go straight to the planner.
-4. **planner** — breaks the spec into atomic, traceable `tasks.md` entries with
+   features skip it and go straight to the analyst.
+4. **analyst** — turns the brief's success metrics into an `analytics-spec.md`:
+   hypothesis, primary metric, guardrail, the exact events and parameters (checked against
+   privacy rules and the strictest analytics destination's limits), the dashboard it lands on,
+   and a **readout date**. Every feature passes through it, backend-only included.
+5. **planner** — breaks the spec into atomic, traceable `tasks.md` entries with
    IDs (prefix per subproject), `[P]` parallelism markers, concrete file paths, and
    explicit dependencies.
-5. **implementers** (parallel) — one per subproject, each isolated in its own git
+6. **implementers** (parallel) — one per subproject, each isolated in its own git
    worktree. They mark task status (⬜ → 🔄 → ✅) so the pipeline can resume.
-6. **qa** — the gate. Traces every business rule in the spec to its implementation
-   *and* a behavior test (and the ui-spec's checklist for UI features). Rejections
+7. **qa** — the gate. Traces every business rule in the spec to its implementation
+   *and* a behavior test (plus the ui-spec's checklist for UI features and every
+   event of the analytics-spec). Rejections
    bounce back to only the affected implementer, with the exact gap.
-7. **reviewer** — runs automatically on each PR (GitHub Action). Detects the
+8. **reviewer** — runs automatically on each PR (GitHub Action). Detects the
    subproject from the diff, applies that subproject's rules, and posts a structured
    review with machine-readable blockers.
-8. **review loop** — the orchestrator reads the review, dispatches surgical fixes to
+9. **review loop** — the orchestrator reads the review, dispatches surgical fixes to
    the existing branch, and re-checks — up to N cycles.
+
+## The measurement loop
+
+The pipeline does not end at the merged PR. The `analyst`'s readout date closes a second loop:
+
+```
+merged PR → shipped → analyst READOUT (on the readout date) → learning → next discovery
+```
+
+In READOUT mode the analyst queries the analytics provider **read-only**, fills the "Readout" section
+of the feature's `analytics-spec.md` (target vs. result, verdict, suggested decision) and updates the
+tracking plan when it finds instrumentation problems. Two project-level documents keep this coherent
+across features, both created from `templates/`: a **metrics tree** (North Star, branches, guardrails,
+dashboards, open PO decisions) and a **tracking plan** (the single event catalog). Business facts are
+read from the source-of-truth datastore; client events only explain the behaviour around them.
 
 ## Operational roles (outside the linear chain)
 

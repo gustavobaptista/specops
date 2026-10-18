@@ -1,10 +1,11 @@
 <svg viewBox="0 0 1200 600" xmlns="http://www.w3.org/2000/svg" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif" role="img" aria-labelledby="t d">
   <title id="t">SpecOps — autonomous AI engineering squad</title>
-  <desc id="d">A pipeline of AI agents: discovery → architect → ui-designer (for UI features) → planner → parallel implementers → QA → reviewer → a merged PR, with an automatic QA and review loop, plus on-demand auditor, investigator and guardian roles.</desc>
+  <desc id="d">A pipeline of AI agents: discovery → architect → ui-designer (for UI features) → analyst → planner → parallel implementers → QA → reviewer → a merged PR, with an automatic QA and review loop, and a measurement loop where the analyst reads the shipped feature's metrics on its readout date and feeds the next discovery; plus on-demand auditor, investigator and guardian roles.</desc>
 
   <defs>
     <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#58A6FF"/></marker>
     <marker id="arrm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#8B949E"/></marker>
+    <marker id="arrd" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#484F58"/></marker>
   </defs>
 
   <!-- card -->
@@ -18,72 +19,85 @@
   <circle cx="64" cy="198" r="4" fill="#58A6FF"/>
   <text x="78" y="203" font-size="13" font-weight="700" letter-spacing="2" fill="#8B949E">PIPELINE</text>
 
+  <!-- z-order: ghosts → connectors → QA loop → measurement loop → chips -->
+  <!-- parallel stack hint behind implementer (c6 front x690 y232) — fans up-right -->
+  <rect x="702" y="220" width="106" height="72" rx="12" fill="#11161F" stroke="#30363D"/>
+  <rect x="696" y="226" width="106" height="72" rx="12" fill="#11161F" stroke="#30363D"/>
+
   <!-- connectors -->
   <g stroke="#58A6FF" stroke-width="2">
-    <line x1="180" y1="268" x2="198" y2="268" marker-end="url(#arr)"/>
-    <line x1="321" y1="268" x2="339" y2="268" marker-end="url(#arr)"/>
-    <line x1="462" y1="268" x2="480" y2="268" marker-end="url(#arr)"/>
-    <line x1="603" y1="268" x2="621" y2="268" marker-end="url(#arr)"/>
-    <line x1="744" y1="268" x2="762" y2="268" marker-end="url(#arr)"/>
-    <line x1="885" y1="268" x2="903" y2="268" marker-end="url(#arr)"/>
-    <line x1="1026" y1="268" x2="1047" y2="268" marker-end="url(#arr)"/>
+    <line x1="169" y1="268" x2="183" y2="268" marker-end="url(#arr)"/>
+    <line x1="295" y1="268" x2="309" y2="268" marker-end="url(#arr)"/>
+    <line x1="421" y1="268" x2="435" y2="268" marker-end="url(#arr)"/>
+    <line x1="547" y1="268" x2="561" y2="268" marker-end="url(#arr)"/>
+    <line x1="673" y1="268" x2="687" y2="268" marker-end="url(#arr)"/>
+    <line x1="799" y1="268" x2="813" y2="268" marker-end="url(#arr)"/>
+    <line x1="925" y1="268" x2="939" y2="268" marker-end="url(#arr)"/>
+    <line x1="1051" y1="268" x2="1065" y2="268" marker-end="url(#arr)"/>
   </g>
 
-  <!-- loop: reviewer (c7) back to implementer (c5) -->
-  <path d="M964.5 306 C 964.5 384, 682.5 384, 682.5 308" fill="none" stroke="#8B949E" stroke-width="2" stroke-dasharray="5 5" marker-end="url(#arrm)"/>
-  <text x="823.5" y="376" font-size="13" fill="#8B949E" text-anchor="middle">auto QA + review loop · fixes on the existing branch</text>
+  <!-- QA + review loop: reviewer (c8) back to implementer (c6) -->
+  <path d="M995 340 C 995 372, 743 372, 743 342" fill="none" stroke="#8B949E" stroke-width="2" stroke-dasharray="5 5" marker-end="url(#arrm)"/>
+  <text x="869" y="376" font-size="13" fill="#8B949E" text-anchor="middle">auto QA + review loop · fixes on the existing branch</text>
 
-  <!-- parallel stack hint behind implementer (c5 front x624 y232) — fans up-right -->
-  <rect x="636" y="220" width="117" height="72" rx="12" fill="#11161F" stroke="#30363D"/>
-  <rect x="630" y="226" width="117" height="72" rx="12" fill="#131922" stroke="#30363D"/>
+  <!-- measurement loop (secondary): shipped PR → analyst readout → next discovery -->
+  <path d="M1104 306 V398 Q1104 408 1094 408 H80 Q70 408 70 398 V308" fill="none" stroke="#484F58" stroke-width="1.5" stroke-dasharray="2 4" stroke-linecap="round" marker-end="url(#arrd)"/>
+  <rect x="352" y="400" width="278" height="16" fill="#0D1117"/>
+  <text x="491" y="412" font-size="12" fill="#8B949E" text-anchor="middle">shipped → analyst readout → next discovery</text>
 
   <!-- chips -->
   <g>
     <!-- c1 discovery -->
-    <rect x="60" y="232" width="117" height="72" rx="12" fill="#161B22" stroke="#30363D"/>
-    <text x="118.5" y="263" font-size="16" font-weight="600" fill="#E6EDF3" text-anchor="middle">discovery</text>
-    <text x="118.5" y="283" font-size="12" fill="#8B949E" text-anchor="middle">the "why"</text>
-    <text x="118.5" y="329" font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#79C0FF" text-anchor="middle">brief.md</text>
+    <rect x="60" y="232" width="106" height="72" rx="12" fill="#161B22" stroke="#30363D"/>
+    <text x="113" y="263" font-size="15" font-weight="600" fill="#E6EDF3" text-anchor="middle">discovery</text>
+    <text x="113" y="283" font-size="12" fill="#8B949E" text-anchor="middle">the "why"</text>
+    <text x="113" y="329" font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#79C0FF" text-anchor="middle">brief.md</text>
 
     <!-- c2 architect -->
-    <rect x="201" y="232" width="117" height="72" rx="12" fill="#161B22" stroke="#30363D"/>
-    <text x="259.5" y="263" font-size="16" font-weight="600" fill="#E6EDF3" text-anchor="middle">architect</text>
-    <text x="259.5" y="283" font-size="12" fill="#8B949E" text-anchor="middle">the design</text>
-    <text x="259.5" y="329" font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#79C0FF" text-anchor="middle">spec.md</text>
+    <rect x="186" y="232" width="106" height="72" rx="12" fill="#161B22" stroke="#30363D"/>
+    <text x="239" y="263" font-size="15" font-weight="600" fill="#E6EDF3" text-anchor="middle">architect</text>
+    <text x="239" y="283" font-size="12" fill="#8B949E" text-anchor="middle">the design</text>
+    <text x="239" y="329" font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#79C0FF" text-anchor="middle">spec.md</text>
 
-    <!-- c3 ui-designer (conditional) -->
-    <rect x="342" y="232" width="117" height="72" rx="12" fill="#161B22" stroke="#30363D"/>
-    <text x="400.5" y="263" font-size="16" font-weight="600" fill="#E6EDF3" text-anchor="middle">ui-designer</text>
-    <text x="400.5" y="283" font-size="12" fill="#8B949E" text-anchor="middle">if UI</text>
-    <text x="400.5" y="329" font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#79C0FF" text-anchor="middle">ui-spec.md</text>
+    <!-- c3 ui-designer -->
+    <rect x="312" y="232" width="106" height="72" rx="12" fill="#161B22" stroke="#30363D"/>
+    <text x="365" y="263" font-size="15" font-weight="600" fill="#E6EDF3" text-anchor="middle">ui-designer</text>
+    <text x="365" y="283" font-size="12" fill="#8B949E" text-anchor="middle">if UI</text>
+    <text x="365" y="329" font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#79C0FF" text-anchor="middle">ui-spec.md</text>
 
-    <!-- c4 planner -->
-    <rect x="483" y="232" width="117" height="72" rx="12" fill="#161B22" stroke="#30363D"/>
-    <text x="541.5" y="263" font-size="16" font-weight="600" fill="#E6EDF3" text-anchor="middle">planner</text>
-    <text x="541.5" y="283" font-size="12" fill="#8B949E" text-anchor="middle">atomic tasks</text>
-    <text x="541.5" y="329" font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#79C0FF" text-anchor="middle">tasks.md</text>
+    <!-- c4 analyst -->
+    <rect x="438" y="232" width="106" height="72" rx="12" fill="#161B22" stroke="#30363D"/>
+    <text x="491" y="263" font-size="15" font-weight="600" fill="#E6EDF3" text-anchor="middle">analyst</text>
+    <text x="491" y="283" font-size="12" fill="#8B949E" text-anchor="middle">the metric</text>
+    <text x="491" y="329" font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#79C0FF" text-anchor="middle">analytics-spec.md</text>
 
-    <!-- c5 implementer (parallel) -->
-    <rect x="624" y="232" width="117" height="72" rx="12" fill="#161B22" stroke="#58A6FF"/>
-    <text x="682.5" y="263" font-size="16" font-weight="600" fill="#E6EDF3" text-anchor="middle">implementer</text>
-    <text x="682.5" y="283" font-size="12" fill="#8B949E" text-anchor="middle">×N · parallel</text>
-    <text x="682.5" y="329" font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#79C0FF" text-anchor="middle">code · tests</text>
+    <!-- c5 planner -->
+    <rect x="564" y="232" width="106" height="72" rx="12" fill="#161B22" stroke="#30363D"/>
+    <text x="617" y="263" font-size="15" font-weight="600" fill="#E6EDF3" text-anchor="middle">planner</text>
+    <text x="617" y="283" font-size="12" fill="#8B949E" text-anchor="middle">atomic tasks</text>
+    <text x="617" y="329" font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#79C0FF" text-anchor="middle">tasks.md</text>
 
-    <!-- c6 qa -->
-    <rect x="765" y="232" width="117" height="72" rx="12" fill="#161B22" stroke="#30363D"/>
-    <text x="823.5" y="263" font-size="16" font-weight="600" fill="#E6EDF3" text-anchor="middle">qa</text>
-    <text x="823.5" y="283" font-size="12" fill="#8B949E" text-anchor="middle">the gate</text>
-    <text x="823.5" y="329" font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#79C0FF" text-anchor="middle">rules ✓</text>
+    <!-- c6 implementer -->
+    <rect x="690" y="232" width="106" height="72" rx="12" fill="#161B22" stroke="#58A6FF"/>
+    <text x="743" y="263" font-size="15" font-weight="600" fill="#E6EDF3" text-anchor="middle">implementer</text>
+    <text x="743" y="283" font-size="12" fill="#8B949E" text-anchor="middle">×N · parallel</text>
+    <text x="743" y="329" font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#79C0FF" text-anchor="middle">code · tests</text>
 
-    <!-- c7 reviewer -->
-    <rect x="906" y="232" width="117" height="72" rx="12" fill="#161B22" stroke="#30363D"/>
-    <text x="964.5" y="263" font-size="16" font-weight="600" fill="#E6EDF3" text-anchor="middle">reviewer</text>
-    <text x="964.5" y="283" font-size="12" fill="#8B949E" text-anchor="middle">blockers</text>
-    <text x="964.5" y="329" font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#79C0FF" text-anchor="middle">PR review</text>
+    <!-- c7 qa -->
+    <rect x="816" y="232" width="106" height="72" rx="12" fill="#161B22" stroke="#30363D"/>
+    <text x="869" y="263" font-size="15" font-weight="600" fill="#E6EDF3" text-anchor="middle">qa</text>
+    <text x="869" y="283" font-size="12" fill="#8B949E" text-anchor="middle">the gate</text>
+    <text x="869" y="329" font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#79C0FF" text-anchor="middle">rules · events ✓</text>
+
+    <!-- c8 reviewer -->
+    <rect x="942" y="232" width="106" height="72" rx="12" fill="#161B22" stroke="#30363D"/>
+    <text x="995" y="263" font-size="15" font-weight="600" fill="#E6EDF3" text-anchor="middle">reviewer</text>
+    <text x="995" y="283" font-size="12" fill="#8B949E" text-anchor="middle">blockers</text>
+    <text x="995" y="329" font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#79C0FF" text-anchor="middle">PR review</text>
 
     <!-- terminal -->
-    <rect x="1050" y="232" width="90" height="72" rx="12" fill="#10261A" stroke="#3FB950"/>
-    <text x="1095" y="275" font-size="18" font-weight="700" fill="#3FB950" text-anchor="middle">✓ PR</text>
+    <rect x="1068" y="232" width="72" height="72" rx="12" fill="#10261A" stroke="#3FB950"/>
+    <text x="1104" y="275" font-size="18" font-weight="700" fill="#3FB950" text-anchor="middle">✓ PR</text>
   </g>
 
   <!-- operational -->

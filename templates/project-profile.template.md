@@ -100,9 +100,36 @@ Each feature lives in `<specs-dir>/YYYY-MM-DD-feature-slug/`:
 
 - `brief.md` — product discovery, business language (from `discovery`)
 - `spec.md` — the what & why, technical (from `architect`)
+- `ui-spec.md` — the design contract, UI features only (from `ui-designer`)
+- `analytics-spec.md` — hypothesis, metrics, events and readout date (from `analyst`)
 - `tasks.md` — traceable tasks with IDs (from `planner`)
 
 Reference spec to mirror the format: `<path to a good existing spec, if any>`
+
+---
+
+## Product analytics (for the `analyst` role)
+
+> **Optional, recommended.** The `analyst` uses this to plan what every feature measures
+> (PLAN) and to read the result after release (READOUT). Without it the analyst falls back to
+> conservative defaults and lists what is missing.
+
+- **Metrics tree (path):** `<e.g. docs/analytics/metrics-tree.md>` — create from `templates/metrics-tree.template.md`
+- **Tracking plan (path):** `<e.g. docs/analytics/tracking-plan.md>` — create from `templates/tracking-plan.template.md`
+- **Destinations** (every place one tracking call lands, with the limits that matter):
+
+  | Destination | Collects when | Key limits |
+  |---|---|---|
+  | `<e.g. PostHog>` | `<e.g. whenever a key is configured>` | `<e.g. none practical>` |
+  | `<e.g. GA4 / Firebase Analytics>` | `<e.g. release builds only>` | `<e.g. name ≤ 40 chars, value ≤ 100 chars, ≤ 25 params, custom dimensions must be registered>` |
+
+- **Source-of-truth datastore for business facts:** `<e.g. Postgres tables orders, approvals>`
+- **Instrumentation layer (where events are emitted in code):** `<e.g. web/src/lib/analytics.ts>`
+- **Naming convention:** `<e.g. object_action, snake_case English; booleans as strings>`
+- **Identity rule:** `<e.g. distinct id = internal user id, never email>`
+- **Privacy rules:** `<e.g. no email/name/free text; search query only for catalog searches>`
+- **Shared-project filters:** `<e.g. the marketing site sends to the same project — filter $lib != 'site'>`
+- **Readout default:** `<e.g. 30 days after release to production>`
 
 ---
 
@@ -120,7 +147,7 @@ Reference spec to mirror the format: `<path to a good existing spec, if any>`
 
 ### Analytics
 - Provider: `<e.g. PostHog, Amplitude, GA4>`
-- Access (MCP/CLI + query language): `<e.g. PostHog MCP — HogQL via exec>`
+- Access (MCP/CLI + query language): `<e.g. PostHog MCP — HogQL via exec>` — also used read-only by the `analyst` in READOUT mode
 - Critical events to watch (blast-radius signals): `<e.g. checkout_completed, session_start>`
 
 ### Crash reporting

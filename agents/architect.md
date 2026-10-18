@@ -141,5 +141,5 @@ If a `brief.md` exists, it already answers the business "what/why" — use it as
 
 Tell the user:
 1. The path of the generated file.
-2. Next steps: review the spec → run `planner` → invoke the implementers (in parallel) per the profile's subprojects.
+2. Next steps: review the spec → run `ui-designer` (UI features only) → run `analyst` (every feature) → run `planner` → invoke the implementers (in parallel) per the profile's subprojects. Do not design analytics events (names, parameters, triggers) in the spec — that is the `analyst`'s `analytics-spec.md`; cite the brief's success metrics and the datastore entities business facts can be read from.
 3. Any design decision that needs confirmation before the planner starts.

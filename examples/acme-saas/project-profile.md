@@ -92,9 +92,32 @@ Each feature lives in `docs/specs/YYYY-MM-DD-feature-slug/`:
 
 - `brief.md` — product discovery, business language (from `discovery`)
 - `spec.md` — the what & why, technical (from `architect`)
+- `ui-spec.md` — the design contract, UI features only (from `ui-designer`)
+- `analytics-spec.md` — hypothesis, metrics, events and readout date (from `analyst`)
 - `tasks.md` — traceable tasks with IDs (from `planner`)
 
 Reference spec to mirror the format: `docs/specs/2026-02-10-receipt-ocr/spec.md`
+
+---
+
+## Product analytics
+
+- **Metrics tree:** `docs/analytics/metrics-tree.md`
+- **Tracking plan:** `docs/analytics/tracking-plan.md`
+- **Destinations:**
+
+  | Destination | Collects when | Key limits |
+  |---|---|---|
+  | PostHog | web + mobile, every environment with a key | none practical |
+  | GA4 | web, production only | name ≤ 40 chars, value ≤ 100 chars, ≤ 25 params, custom dimensions registered by hand |
+
+- **Source of truth for business facts:** Postgres — `expenses`, `approvals`, `teams`
+- **Instrumentation layer:** `web/src/lib/analytics.ts`, `mobile/src/analytics/index.ts`
+- **Naming:** `object_action`, snake_case English; booleans as strings
+- **Identity:** distinct id = internal user id; never email
+- **Privacy:** no email, names, receipt text or amounts tied to a person; search text only for the merchant catalog
+- **Shared-project filters:** the marketing site shares the PostHog project — filter `$host != 'acme.com'`
+- **Readout default:** 30 days after release to production
 
 ---
 

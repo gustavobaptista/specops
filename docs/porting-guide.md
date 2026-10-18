@@ -1,7 +1,7 @@
 # Extending the squad — adding or porting your own agents
 
-SpecOps ships a full squad (`discovery`, `architect`, `planner`, `implementer`, `qa`,
-`reviewer`, `auditor`, plus the operational `investigator` and `guardian`). If you want
+SpecOps ships a full squad (`discovery`, `architect`, `ui-designer`, `analyst`, `planner`,
+`implementer`, `qa`, `reviewer`, `auditor`, plus the operational `investigator` and `guardian`). If you want
 to add a new role — or bring an existing agent of your own into the same config-driven
 pattern — this is the recipe.
 

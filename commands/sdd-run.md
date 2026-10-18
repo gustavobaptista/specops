@@ -26,6 +26,8 @@ that are already done:
 - No `brief.md` and the request is fuzzy → run `discovery` first. If the
   "what/why" is already clear, skip it.
 - No `spec.md` (or missing required sections) → run `architect`. Otherwise reuse it.
+- The feature touches a UI subproject and there is no `ui-spec.md` → run `ui-designer`.
+- No `analytics-spec.md` and no `tasks.md` yet → run `analyst` (PLAN), so instrumentation tasks are born with the rest.
 - No `tasks.md` → run `planner`. If tasks exist, read their ✅/🔄/⬜ status and
   resume from where they stopped.
 

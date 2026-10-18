@@ -23,6 +23,11 @@ spec-driven pipeline in the current repository by producing two files:
    - GitFlow branches → environments mapping
    - Quality gates (coverage target, required spec sections, definition of done)
    - Non-negotiable product principles and anti-patterns (for the constitution)
+   - **Product analytics** (for the `analyst`) — where tracking calls land (one or more
+     destinations and their limits), the source-of-truth datastore for business facts, the
+     instrumentation layer's path, identity and privacy rules, and whether another surface
+     (e.g. a marketing site) shares the analytics project. Record it in the profile's
+     `## Product analytics` section. Skippable — the analyst falls back to safe defaults.
    - **CI automation level** — ask how much to automate in GitHub Actions, noting the
      cost (Actions minutes + Claude tokens): `off` | `review` (default) | `review+capture`
      | `full`. Recommend `review`. Record it in the profile's `## CI / Automation` section.
@@ -30,6 +35,7 @@ spec-driven pipeline in the current repository by producing two files:
 3. **Generate the files** by filling the templates:
    - Read `templates/project-profile.template.md` and `templates/constitution.template.md` from this plugin.
    - Replace every `<placeholder>` with real values. Use **absolute paths** for dirs and implementer defs (the pipeline needs them).
+   - If Product analytics was filled, create the metrics tree and tracking plan at the paths recorded there from `templates/metrics-tree.template.md` and `templates/tracking-plan.template.md` (leave the catalog empty — the `analyst` seeds it from the code on its first run).
    - For each subproject, also scaffold a stub implementer at `<dir>/.claude/agents/<key>-implementer.md` if one doesn't exist, pointing back at the profile for stack details.
 
 4. **Scaffold CI for the chosen level.** Copy only the workflows that match the chosen
