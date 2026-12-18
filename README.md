@@ -1,7 +1,7 @@
 # SpecOps
 
 <p align="center">
-  <img src="assets/hero.svg" alt="SpecOps — an autonomous squad of AI engineers: discovery → architect → ui-designer (for UI features) → analyst → planner → implementer ×N → qa → reviewer → merged PR, with an automatic QA and review loop and a measurement loop from the shipped PR back to discovery" width="900">
+  <img src="assets/hero.svg" alt="SpecOps — an autonomous squad of AI engineers: discovery → architect → ui-designer (for UI features) → analyst → planner → implementer ×N → qa → reviewer → merged PR, with an automatic QA and review loop and a measurement loop from the shipped PR back to discovery; plus on-demand operational roles and a board (finance, growth, counsel, devil's advocate) that turns real numbers into at most 3 decisions for the product owner" width="900">
 </p>
 
 > **An autonomous squad of AI engineers — from spec to merged PR.**
@@ -96,7 +96,7 @@ at merged-ready PRs, stopping only for the final human approval.
 ## How it's organized
 
 <p align="center">
-  <img src="assets/structure.svg" alt="SpecOps repository map: agents/ (the eleven roles), workflows/ (the orchestrator), commands/, templates/ with the single project-profile.md that drives everything, hooks/, examples/acme-saas/, and docs/" width="900">
+  <img src="assets/structure.svg" alt="SpecOps repository map: agents/ (the fifteen roles), workflows/ (the orchestrator), commands/, templates/ with the single project-profile.md that drives everything, hooks/, examples/acme-saas/, and docs/" width="900">
 </p>
 
 See [`docs/methodology.md`](docs/methodology.md) for the philosophy and
@@ -110,6 +110,7 @@ profile at runtime and assumes no stack:
 - **Build pipeline:** `discovery` → `architect` → `ui-designer` *(UI features)* → `analyst` → `planner` → `implementer` → `qa` → `reviewer`, orchestrated by the `feature-pipeline` workflow.
 - **Measurement loop:** every feature ships with an `analytics-spec.md` (hypothesis, metrics, events, readout date); on that date the `analyst` reads the result read-only and feeds the next `discovery`. Project-level metrics tree and tracking plan templates live in `templates/`.
 - **Operational roles** (on demand): `auditor` (security), `investigator` (incident root-cause, read-only), `guardian` (deploy watch + auto-rollback).
+- **The board** (`/sdd-board`, weekly or on demand): `finance`, `growth` and `counsel` write independent opinions from one shared dossier of real numbers, the `devils-advocate` attacks them, and the chair hands the PO **at most 3 yes/no decisions** — each with a cost and a check date. Read-only by design. See the [example minutes](examples/acme-saas/board-minutes-example.md).
 - **CI automation** (opt-in, tiered): run the `reviewer` (and optionally a capture + auto-fix loop) in GitHub Actions. Default level `review`. See [`docs/ci-setup.md`](docs/ci-setup.md).
 
 Still to add: broader real-world testing across stacks.

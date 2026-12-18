@@ -1,6 +1,6 @@
 <svg viewBox="0 0 1200 600" xmlns="http://www.w3.org/2000/svg" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif" role="img" aria-labelledby="t d">
   <title id="t">SpecOps — autonomous AI engineering squad</title>
-  <desc id="d">A pipeline of AI agents: discovery → architect → ui-designer (for UI features) → analyst → planner → parallel implementers → QA → reviewer → a merged PR, with an automatic QA and review loop, and a measurement loop where the analyst reads the shipped feature's metrics on its readout date and feeds the next discovery; plus on-demand auditor, investigator and guardian roles.</desc>
+  <desc id="d">A pipeline of AI agents: discovery → architect → ui-designer (for UI features) → analyst → planner → parallel implementers → QA → reviewer → a merged PR, with an automatic QA and review loop, and a measurement loop where the analyst reads the shipped feature's metrics on its readout date and feeds the next discovery; plus on-demand auditor, investigator and guardian roles, and a board — finance, growth, counsel and a devil's advocate — that turns real numbers into at most three decisions for the product owner.</desc>
 
   <defs>
     <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#58A6FF"/></marker>
@@ -112,11 +112,23 @@
     <text x="567" y="497" font-size="15" fill="#C9D1D9" text-anchor="middle">guardian · deploys</text>
   </g>
 
-  <!-- footer -->
-  <text x="1140" y="498" font-size="14" fill="#C9D1D9" text-anchor="end">stack-agnostic · config-driven</text>
-  <text x="1140" y="520" font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#8B949E" text-anchor="end">runs in Claude Code</text>
+  <!-- board (governance) -->
+  <circle cx="704" cy="452" r="4" fill="#D29922"/>
+  <text x="718" y="457" font-size="13" font-weight="700" letter-spacing="2" fill="#8B949E">BOARD</text>
+  <text x="1140" y="457" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#8B949E" text-anchor="end">/sdd-board → ≤ 3 decisions</text>
+  <g>
+    <rect x="700" y="470" width="90" height="44" rx="10" fill="#11161F" stroke="#30363D"/>
+    <text x="745" y="497" font-size="15" fill="#C9D1D9" text-anchor="middle">finance</text>
+    <rect x="800" y="470" width="90" height="44" rx="10" fill="#11161F" stroke="#30363D"/>
+    <text x="845" y="497" font-size="15" fill="#C9D1D9" text-anchor="middle">growth</text>
+    <rect x="900" y="470" width="90" height="44" rx="10" fill="#11161F" stroke="#30363D"/>
+    <text x="945" y="497" font-size="15" fill="#C9D1D9" text-anchor="middle">counsel</text>
+    <rect x="1000" y="470" width="140" height="44" rx="10" fill="#11161F" stroke="#D29922" stroke-opacity="0.6"/>
+    <text x="1070" y="497" font-size="15" fill="#C9D1D9" text-anchor="middle">devil's advocate</text>
+  </g>
 
-  <!-- bottom rule + url -->
+  <!-- bottom rule + url + footer -->
   <line x1="60" y1="548" x2="1140" y2="548" stroke="#21262D"/>
   <text x="60" y="572" font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#8B949E">github.com/gustavobaptista/specops</text>
+  <text x="1140" y="572" font-size="13" fill="#8B949E" text-anchor="end">stack-agnostic · config-driven · runs in Claude Code</text>
 </svg>

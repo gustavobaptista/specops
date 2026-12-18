@@ -74,6 +74,30 @@ you have connected — they assume no vendor.
 | **investigator** | during a production incident | read-only root-cause investigation across logs/analytics/crashes/deploys; proposes ranked hypotheses; changes nothing in prod |
 | **guardian** | right after a PR deploys | watches CI/CD, monitors the post-deploy window against thresholds, alerts on anomaly, and auto-rolls-back via a hotfix PR if no human responds |
 
+## Governance: the board
+
+Most spec-driven setups stop at the code. SpecOps adds a layer above the pipeline: an **advisory
+board** of AI agents that looks at the business with real numbers and tells the product owner what to
+decide next — which is where the next `discovery` comes from.
+
+| Seat | Agent | The question it answers |
+|---|---|---|
+| Chair | `/sdd-board` | builds one shared dossier, runs the meeting, writes the minutes |
+| Finance | `finance` | how do we reach revenue sooner, and is cost (per active user, against quotas) under control? |
+| Growth | `growth` | is usage growing — and which 3–5 options close the gap to the goal? |
+| Counsel | `counsel` | does anything that shipped expose us legally or on a platform? *(triage, not legal advice)* |
+| Devil's advocate | `devils-advocate` | why could every recommendation above be wrong? |
+
+```
+dossier (facts, once) → finance ‖ growth ‖ counsel (independent opinions) → devil's advocate → minutes (≤ 3 yes/no decisions)
+```
+
+The rules that keep it honest live in the board's charter (`templates/board/`): read-only, production
+data only, every number with a source, a small sample is not a signal, cost before proposal, AI labeled
+as AI. Every accepted decision gets a **check date**, and the next meeting says whether it worked — the
+same closed loop as the analyst's readout, one level up. Configure it in the profile's **Board** section;
+the build pipeline does not need it.
+
 ## Two principles that make it work
 
 ### Verifiable gates, not vibes

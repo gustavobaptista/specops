@@ -174,6 +174,56 @@ Anomaly thresholds:
 
 ---
 
+## Board (optional)
+
+- **Board directory:** `docs/board/`
+- **Enabled seats:** finance, growth, counsel, devils-advocate
+- **Cadence:** weekly, Monday 9am (scheduled task) + on demand
+- **Output channel:** Slack MCP → `#board` (private); every seat labeled "(AI)"
+
+### Business context
+- **Stage & revenue status:** seed-funded, early revenue (14 paying teams on the Team plan)
+- **Currency:** USD
+- **Business model doc:** `docs/business/model.md`
+- **Goals doc:** `docs/business/goals-2026.md`
+- **Active-user definition:** signed-in users with ≥1 session in the period, excluding `@acme.example` accounts and demo workspaces
+- **Small-sample threshold:** 200 monthly active users
+
+### Finance
+- **Cost ledger:** `docs/board/finance/ledger.md`
+- **Cost sources:**
+
+  | Source | Covers | How to read | Complete or trend only? |
+  |---|---|---|---|
+  | AWS Cost Explorer | api infra, all accounts | `aws ce get-cost-and-usage` (read-only role) | complete |
+  | Stripe | revenue, fees | Stripe MCP (read-only) | complete |
+  | PostHog LLM analytics | receipt-OCR calls per feature | HogQL `sum($ai_total_cost_usd)` | trend only |
+
+- **Quotas & free tiers:**
+
+  | Service | Limit | Period | Crossing it means |
+  |---|---|---|---|
+  | PostHog | 1M events | month | blindness |
+  | Transactional email | 50k emails | month | cost |
+
+- **Anomaly threshold:** any production day above $40
+- **Cost per active user target:** $0.35
+
+### Growth
+- **Channels & read access:** LinkedIn company page (manual export in `docs/board/growth/`), product newsletter via email MCP (read-only)
+- **Monthly growth budget:** $1,500
+- **Brand / voice doc:** `docs/brand.md`
+- **Sector advertising rules:** B2B financial software — no savings claims without a source
+
+### Legal
+- **Jurisdictions & regimes:** US (CCPA), EU (GDPR), Brazil (LGPD)
+- **Distribution platforms:** App Store, Google Play
+- **Published policies:** `web/app/(legal)/privacy/page.mdx`, `web/app/(legal)/terms/page.mdx`
+- **Data inventory:** `docs/privacy/data-map.md` + the tracking plan
+- **Known deadlines:** none open
+
+---
+
 ## CI / Automation
 
 - **Automation level:** review

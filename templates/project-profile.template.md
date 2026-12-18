@@ -191,6 +191,60 @@ Anomaly thresholds (tune per project):
 
 ---
 
+## Board (optional — for `/sdd-board` and the `finance`, `growth`, `counsel`, `devils-advocate` seats)
+
+> **Optional.** The build pipeline does not need it. Fill it in to run an advisory board that reads
+> the business's real numbers and hands the PO at most 3 yes/no decisions per meeting. The board
+> never invents a number: whatever is missing here shows up as a "data gap" in the minutes.
+
+- **Board directory:** `<e.g. docs/board/>` — charter, agenda, decisions and `minutes/` (created from `templates/board/` on the first run)
+- **Enabled seats:** `<e.g. finance, growth, counsel, devils-advocate>`
+- **Cadence:** `<e.g. weekly, Monday 9am — scheduled by you; or on demand>`
+- **Output channel:** `<e.g. files only | Slack MCP → #board (private)>` — the only external channel the board may post to; seats are always labeled as AI
+
+### Business context
+- **Stage & revenue status:** `<e.g. pre-revenue, bootstrapped, 1 founder>`
+- **Currency:** `<e.g. USD>`
+- **Business model doc:** `<e.g. docs/business/model.md>`
+- **Goals doc (targets per period):** `<e.g. docs/business/goals.md>`
+- **Active-user definition:** `<e.g. signed-in users, excluding internal accounts, emulators and store review bots>`
+- **Small-sample threshold:** `<e.g. 150 monthly active users — below it, period-to-period change is noise>`
+
+### Finance (`finance`)
+- **Cost ledger:** `<e.g. docs/board/finance/ledger.md — goals, targets per bucket, revenue lines>`
+- **Cost sources (read-only):**
+
+  | Source | Covers | How to read | Complete or trend only? |
+  |---|---|---|---|
+  | `<e.g. cloud billing export>` | `<prod + non-prod infra>` | `<e.g. python scripts/cost.py>` | complete |
+  | `<e.g. LLM analytics cost>` | `<AI calls per feature>` | `<analytics query>` | trend only (misses batch jobs) |
+
+- **Quotas & free tiers:**
+
+  | Service | Limit | Period (day/month) | Crossing it means |
+  |---|---|---|---|
+  | `<e.g. email provider>` | `<100/day, 3,000/month>` | day + month | failure (emails rejected) |
+  | `<e.g. analytics>` | `<1M events>` | month | blindness (capture stops) |
+
+- **Anomaly threshold:** `<e.g. any production day above $5>`
+- **Cost per active user target:** `<e.g. $0.10>`
+
+### Growth (`growth`)
+- **Channels & read access:** `<e.g. Instagram via <social-analytics MCP> (read-only); newsletter via <email MCP> (read-only)>`
+- **Monthly growth budget:** `<e.g. $100>`
+- **Brand / voice doc:** `<e.g. docs/brand.md>`
+- **Sector advertising rules:** `<e.g. age-restricted product: 18+ audience, mandatory warning, no performance claims>`
+
+### Legal (`counsel`)
+- **Jurisdictions & regimes:** `<e.g. EU — GDPR; Brazil — LGPD; California — CCPA>`
+- **Distribution platforms:** `<e.g. App Store, Google Play — data-safety and ad-ID declarations>`
+- **Published policies:** `<privacy policy, terms, account-deletion page — paths or URLs>`
+- **Data inventory:** `<e.g. docs/privacy/ + the tracking plan>`
+- **Known deadlines:** `<e.g. store policy change due 2027-01-27>`
+- **Method docs (optional):** `<e.g. docs/board/playbooks/privacy-*/>` — read and followed by `counsel`, never overriding its limits
+
+---
+
 ## CI / Automation (optional)
 
 > How much of the squad runs **automatically in GitHub Actions** — and therefore how
