@@ -26,7 +26,7 @@ parts that make it hold up on real teams:
 | **Parallel implementers** | One agent per subproject, isolated in its own git worktree — no staging-area collisions. |
 | **Verifiable gates** | Each phase has a pass/fail gate (spec sections present, tasks detected, QA approved) — not self-assigned scores. |
 | **QA retry loop** | `qa` traces every business rule in the spec to its implementation + test. Gaps bounce back to only the affected implementer. |
-| **Automated review loop** | After PRs open, it waits for `reviewer`, extracts blockers, and dispatches surgical fixes to the existing branch — up to N cycles. |
+| **Review before the PR** | The `reviewer` runs locally on each branch (with CI parity) and blockers are fixed before any PR exists — zero CI cost. PRs then open as **drafts**: only the review runs until it's clean, the heavy CI runs once. `/sdd-review` does the same for any branch. |
 | **Per-agent memory** | Each agent accumulates project-specific lessons across sessions via a sync hook. |
 | **Config-driven** | Zero stack assumptions in the agents. One profile file drives everything. |
 
@@ -80,7 +80,7 @@ Adaptive, good for irregular or exploratory features.
 
 ### 3. Deterministic workflow — `/sdd-feature <slug>`
 Launches the `feature-pipeline` script: fixed gates, bounded retry loops (QA ≤2,
-review ≤3), **resumable after a crash**, reproducible. Best for regular features,
+local review ≤3, PR review ≤2), **resumable after a crash**, reproducible. Best for regular features,
 hands-off runs, and CI. Under the hood it's
 `Workflow({ name: 'feature-pipeline', args: { specDir } })` — the command just resolves
 the slug so you never hand-write that call.
@@ -111,7 +111,8 @@ profile at runtime and assumes no stack:
 - **Measurement loop:** every feature ships with an `analytics-spec.md` (hypothesis, metrics, events, readout date); on that date the `analyst` reads the result read-only and feeds the next `discovery`. Project-level metrics tree and tracking plan templates live in `templates/`.
 - **Operational roles** (on demand): `auditor` (security), `investigator` (incident root-cause, read-only), `guardian` (deploy watch + auto-rollback).
 - **The board** (`/sdd-board`, weekly or on demand): `finance`, `growth` and `counsel` write independent opinions from one shared dossier of real numbers, the `devils-advocate` attacks them, and the chair hands the PO **at most 3 yes/no decisions** — each with a cost and a check date. Read-only by design. See the [example minutes](examples/acme-saas/board-minutes-example.md).
-- **CI automation** (opt-in, tiered): run the `reviewer` (and optionally a capture + auto-fix loop) in GitHub Actions. Default level `review`. See [`docs/ci-setup.md`](docs/ci-setup.md).
+- **Local review loop:** `/sdd-review` (and the pipeline's pre-PR gate) reviews a branch's local commits with CI parity and fixes blockers before the push — zero CI cost.
+- **CI automation** (opt-in, tiered): run the `reviewer` (and optionally a capture + auto-fix loop) in GitHub Actions. Default level `review`, with **draft = review phase**: drafts get only the review, the heavy CI runs once the PR is ready. See [`docs/ci-setup.md`](docs/ci-setup.md).
 
 Still to add: broader real-world testing across stacks.
 

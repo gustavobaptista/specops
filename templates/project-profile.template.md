@@ -89,6 +89,7 @@ Is this a monorepo with multiple subprojects, or a single project?
 
 - **Required spec sections:** `Overview, Scope, Flow, Architecture, Security, Implementation Order`
 - **Coverage target / CI gate:** `<e.g. 80% global goal, 65% diff-aware gate>`
+- **CI workflows to mirror locally:** `<e.g. .github/workflows/validate.yml>` — the `reviewer` (Local mode) runs the same commands before the push; failures are blockers
 - **QA gate:** every business rule in the spec must be implemented AND covered by a behavior test before a PR opens.
 - **Definition of done:** `<your DoD>`
 
@@ -252,7 +253,7 @@ Anomaly thresholds (tune per project):
 > Full setup steps per level live in [`docs/ci-setup.md`](../docs/ci-setup.md).
 
 - **Automation level:** `review`   <!-- off | review | review+capture | full -->
-- **Review triggers:** base branches `[main, staging]`; skip draft PRs: `yes`; path-ignore: `[**/*.md, docs/**]`
+- **Review triggers:** base branches `[develop, staging, main]`; drafts: review-only (heavy CI on ready); path-ignore: `[**/*.md, docs/**]`
 - **CI agent model:** `<e.g. claude-sonnet-4-6>`   <!-- cost lever: smaller = cheaper tokens -->
 - **Auto-fix (full only):** severities `[low]`; schedule `weekly`; max issues/run `3`; skip-if-idle: `yes`
 - **Timeouts:** review `10m`; fix `25m`

@@ -1,6 +1,6 @@
 export const meta = {
   name: 'feature-pipeline',
-  description: 'Stack-agnostic feature pipeline: profile → spec → design → measure → tasks → parallel impl → QA → PRs → review loop',
+  description: 'Stack-agnostic feature pipeline: profile → spec → design → measure → tasks → parallel impl → QA → local review → draft PRs → review → ready',
   phases: [
     { title: 'Profile',        detail: 'Read project-profile.md → resolve subprojects, paths, prefixes' },
     { title: 'Preflight',      detail: 'Inspect current state of spec & tasks' },
@@ -10,8 +10,9 @@ export const meta = {
     { title: 'Tasks',          detail: 'Generate or validate tasks.md and detect subprojects' },
     { title: 'Implementation', detail: 'Implementers run in parallel (one per subproject)' },
     { title: 'QA',             detail: 'Validate business rules (up to 2 attempts)' },
-    { title: 'PR',             detail: 'Open Pull Requests to develop' },
-    { title: 'Review',         detail: 'Wait for reviewer and fix blockers (up to 3 cycles)' },
+    { title: 'Local Review',   detail: 'reviewer in Local mode + CI parity, fix before any PR (0 CI cost, up to 3 cycles)' },
+    { title: 'PR',             detail: 'Open DRAFT Pull Requests to the profile PR target' },
+    { title: 'Review',         detail: 'Confirm the CI review, fix while in draft, then mark ready (heavy CI runs once)' },
   ],
 }
 
@@ -29,9 +30,11 @@ phase('Profile')
 
 const PROFILE_SCHEMA = {
   type: 'object',
-  required: ['repoRoot', 'specsDir', 'worktreeRoot', 'requiredSpecSections', 'subprojects'],
+  required: ['repoRoot', 'specsDir', 'worktreeRoot', 'prTarget', 'requiredSpecSections', 'subprojects'],
   properties: {
     repoRoot:     { type: 'string' },
+    prTarget:     { type: 'string' },  // the branch PRs always target (GitFlow), e.g. "develop"
+
     specsDir:     { type: 'string' },
     worktreeRoot: { type: 'string' },
     requiredSpecSections: { type: 'array', items: { type: 'string' } },
@@ -53,7 +56,7 @@ const PROFILE_SCHEMA = {
 
 const profile = await agent(`
 Read .claude/project-profile.md and return its configuration as JSON.
-Extract: repoRoot, specsDir, worktreeRoot, requiredSpecSections, and the full subprojects
+Extract: repoRoot, specsDir, worktreeRoot, prTarget (the branch PRs always target), requiredSpecSections, and the full subprojects
 table (key, absolute dir, task prefix, absolute implementer-def path).
 `, { label: 'read-profile', phase: 'Profile', schema: PROFILE_SCHEMA })
 
@@ -64,6 +67,7 @@ const SP = Object.fromEntries(profile.subprojects.map(s => [s.key, s]))
 const ALL_KEYS = profile.subprojects.map(s => s.key)
 const featureName = specDir.split('/').pop() || 'feature'
 const WORKTREE_ROOT = profile.worktreeRoot
+const PR_TARGET = profile.prTarget || 'develop'
 
 log(`Profile loaded — subprojects: ${ALL_KEYS.join(', ')}`)
 log(`Pipeline starting: ${specDir}`)
@@ -270,7 +274,7 @@ create an isolated worktree BEFORE writing any code:
 
   git -C ${dir} worktree remove ${wt} --force 2>/dev/null || true
   git -C ${dir} fetch origin
-  git -C ${dir} worktree add ${wt} develop
+  git -C ${dir} worktree add ${wt} origin/${PR_TARGET}
   cd ${wt}
   git checkout -b feature/${sp}-${featureName}
 
@@ -381,6 +385,107 @@ if (!qaApproved) {
   throw new Error(`QA rejected after ${qaAttempt} attempts. See ${specDir}/qa-report*.md and fix gaps manually.`)
 }
 
+// ─── GATE 5.5 — Local review (pre-PR) ──────────────────────────────────────────────
+// Review and fix each branch BEFORE any PR exists. A push to a branch without a PR fires
+// no `pull_request` workflow, so this whole review→fix loop costs ZERO CI. Only when the
+// branches are clean do we open the PRs (GATE 6) — and the CI review then runs on code that
+// already passes. The reviewer also runs the CI commands locally (parity), so the first CI
+// run on the PR comes back green. Same engine as the `review-loop` workflow / `/sdd-review`.
+phase('Local Review')
+const BRANCH_OF = (sp) => `feature/${sp}-${featureName}`
+const safe = (b) => b.replace(/[\/\\]/g, '-')
+
+const LOCAL_REVIEW_SCHEMA = {
+  type: 'object',
+  required: ['subproject', 'hasBlockers', 'blockers'],
+  properties: {
+    subproject:  { type: 'string' },
+    hasBlockers: { type: 'boolean' },
+    blockers:    { type: 'array', items: { type: 'string' } },  // file + line + fix, or a CI failure
+    ciPassed:    { type: 'boolean' },
+  },
+}
+
+const runLocalFixers = async (blockersBySubproject, cycle) => {
+  const affected = subprojects.filter(sp => blockersBySubproject[sp])
+  return parallel(affected.map(sp => () => {
+    const { dir, implementerDef: defPath } = SP[sp]
+    const branch = BRANCH_OF(sp)
+    const wt = `${WORKTREE_ROOT}/${sp}-${featureName}-localfix-${cycle}`
+    return agent(`
+Read ${defPath} for the code standards of subproject ${sp}.
+
+Branch \`${branch}\` is implemented and pushed, but its PR does NOT exist yet.
+Your only task is to FIX these blockers raised by the LOCAL (pre-PR) review:
+
+${blockersBySubproject[sp]}
+
+━━━ MANDATORY ISOLATION — git worktree ━━━
+  git -C ${dir} worktree prune
+  git -C ${dir} fetch origin
+  git -C ${dir} worktree add ${wt} ${branch}
+  cd ${wt}
+(If ${wt} already exists with content, stop and report — it is unsaved work. Never --force it.)
+
+1. Locate each file/line and apply the fix. Every behaviour change needs a test.
+2. Run the repo's CI commands (lint/build/test) and make sure they pass.
+3. git commit -m "fix: address local review blockers — cycle ${cycle}"
+4. git push            (no PR exists → this push costs 0 CI)
+5. git -C ${dir} worktree remove ${wt} --force
+
+Do NOT create a branch. Do NOT open a PR.
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`,
+      { label: `local-fix-${sp}`, phase: 'Local Review' })
+  }))
+}
+
+const MAX_LOCAL_REVIEW_CYCLES = 3
+let localReviewClear = false
+
+for (let cycle = 1; cycle <= MAX_LOCAL_REVIEW_CYCLES; cycle++) {
+  log(`Local review — ${subprojects.length} branch(es), no PR yet (cycle ${cycle}/${MAX_LOCAL_REVIEW_CYCLES})`)
+
+  const checks = await parallel(subprojects.map(sp => () => {
+    const { dir } = SP[sp]
+    const branch = BRANCH_OF(sp)
+    return agent(`
+You are the reviewer in LOCAL mode (pre-PR) for subproject ${sp}. Follow your agent definition,
+in particular "Local mode — steps". There is NO PR: do not post anything anywhere.
+
+  REPO_DIR     = ${dir}
+  BRANCH       = ${branch}
+  BASE_BRANCH  = ${PR_TARGET}
+  worktreeRoot = ${WORKTREE_ROOT}   (CI-parity worktree: ${WORKTREE_ROOT}/${safe(branch)}-review-${cycle})
+
+Review git -C ${dir} diff origin/${PR_TARGET}...${branch} with every rule of subproject ${sp}, run
+the CI commands locally for parity (a failure is a blocker), and return the structured result with
+subproject="${sp}". hasBlockers=true on ANY blocker or CI failure; each blocker with file, line, fix.
+`, { label: `local-review-${sp}-${cycle}`, phase: 'Local Review', agentType: 'reviewer', schema: LOCAL_REVIEW_SCHEMA })
+  }))
+
+  const withBlockers = checks.filter(Boolean).filter(r => r.hasBlockers)
+  if (withBlockers.length === 0) {
+    localReviewClear = true
+    log('✅ Local review clean — no branch has blockers. Opening the PRs.')
+    break
+  }
+
+  withBlockers.forEach(r => {
+    log(`❌ ${r.subproject}: ${r.blockers.length} blocker(s) in the local review`)
+    r.blockers.forEach(b => log(`   • ${b}`))
+  })
+
+  if (cycle === MAX_LOCAL_REVIEW_CYCLES) {
+    log(`⚠️ Max local review cycles (${MAX_LOCAL_REVIEW_CYCLES}) reached with blockers left — opening the PRs as drafts for human review.`)
+    break
+  }
+
+  const blockersBySubproject = {}
+  withBlockers.forEach(r => { blockersBySubproject[r.subproject] = r.blockers.join('\n') })
+  await runLocalFixers(blockersBySubproject, cycle)
+  log(`Fixes pushed (cycle ${cycle}) — 0 CI spent. Reviewing again...`)
+}
+
 // ─── GATE 6 — PRs ─────────────────────────────────────────────────────────────────
 phase('PR')
 log('Opening Pull Requests...')
@@ -398,12 +503,14 @@ const PR_SCHEMA = {
 
 const prOpenResults = await parallel(subprojects.map(sp => () =>
   agent(`
-Open a PR to develop with the ${sp} changes for the feature in ${specDir}/spec.md.
+Open a DRAFT PR to ${PR_TARGET} with the ${sp} changes for the feature in ${specDir}/spec.md.
 
-- Use "gh pr create" from the current ${sp} branch
+- Use "gh pr create --draft" from branch ${BRANCH_OF(sp)}. ALWAYS a draft: while in draft only the
+  agentic review runs; the heavy CI runs once the PR is marked ready (GATE 7 does that when the
+  review comes back without blockers)
 - Title: feat(${sp}): <feature name>
 - Body: link to ${specDir}/spec.md plus a change summary
-- Target: develop
+- Target: ${PR_TARGET}
 
 Return JSON: url (full PR URL), number (integer), repo ("owner/repo"), subproject ("${sp}").
   `, { label: `pr-${sp}`, phase: 'PR', schema: PR_SCHEMA })
@@ -413,10 +520,14 @@ const openedPRs = prOpenResults.filter(Boolean)
 if (openedPRs.length === 0) throw new Error('No PR opened. Check branches were created and pushed.')
 log(`✅ ${openedPRs.length}/${subprojects.length} PR(s) opened: ${openedPRs.map(p => p.url).join(', ')}`)
 
-// ─── GATE 7 — Review loop ──────────────────────────────────────────────────────────
+// ─── GATE 7 — CI review, then ready ────────────────────────────────────────────────
+// The heavy review + fix work already happened in GATE 5.5 (locally, 0 CI). Here we confirm
+// the CI reviewer agrees. While the PRs are drafts only the review runs on each push, so a
+// fix round here is cheap; when a PR has no blockers, the agent marks it ready and the heavy
+// CI runs ONCE. A blocker here means a rule the local review missed — worth a look.
 phase('Review')
 
-const MAX_REVIEW_CYCLES = 3
+const MAX_REVIEW_CYCLES = 2
 const REVIEW_CHECK_SCHEMA = {
   type: 'object',
   required: ['subproject', 'prNumber', 'hasBlockers', 'blockers'],
@@ -436,14 +547,20 @@ for (let cycle = 1; cycle <= MAX_REVIEW_CYCLES; cycle++) {
 
   const reviewChecks = await parallel(openedPRs.map(pr => () =>
     agent(`
-You are monitoring a PR that was just opened.
+You are monitoring a DRAFT PR that was just opened or updated.
 
-1. Wait for all checks to finish:
+1. Wait for the checks to finish (in draft, only the agentic review runs):
    gh pr checks ${pr.number} --repo ${pr.repo} --watch
-2. Read the body of the latest review posted by the bot:
-   gh pr view ${pr.number} --repo ${pr.repo} --json reviews --jq '.reviews | sort_by(.submittedAt) | last | .body'
-3. Decide if the result requires changes (header marker "CHANGES REQUIRED" or [BLOCKER] entries).
-4. Extract each blocker (file, line, suggested fix).
+2. Read the bot review on the CURRENT head commit (an older review does not count):
+   HEAD=$(gh pr view ${pr.number} --repo ${pr.repo} --json headRefOid -q .headRefOid)
+   gh api repos/${pr.repo}/pulls/${pr.number}/reviews --paginate \
+     --jq "[.[] | select(.commit_id == \"$HEAD\")] | last | .body"
+   No review on HEAD yet → wait a minute and read again (up to 10 minutes).
+3. Requires changes? (verdict "CHANGES REQUIRED", or blocker:true in the <!-- squad-review --> trailer,
+   or [BLOCKER] entries in the text.) Extract each blocker (file, line, suggested fix).
+4. If there are NO blockers, mark the PR ready so the heavy CI runs once:
+   gh pr ready ${pr.number} --repo ${pr.repo}
+   If there are blockers, do NOT mark it — it stays a draft for the fix.
 5. Return the structured result.
     `, { label: `review-check-${pr.subproject}-${cycle}`, phase: 'Review', schema: REVIEW_CHECK_SCHEMA })
   ))
@@ -475,19 +592,20 @@ You are monitoring a PR that was just opened.
 
   log(`Fixing blockers in: ${prsWithBlockers.map(r => r.subproject).join(', ')}`)
   await runFixers(blockersBySubproject, prsToFix)
-  log(`Fixes pushed (cycle ${cycle}) — waiting for next review...`)
+  log(`Fixes pushed to the draft (cycle ${cycle}) — only the review re-runs. Waiting for it...`)
 }
 
 // ─── Final result ───────────────────────────────────────────────────────────────
-log(reviewAllClear ? '✅ Ready for approval — no blockers' : '⚠️ PRs open but blockers remain — manual review needed')
+log(reviewAllClear ? '✅ PRs marked ready — local review and CI review agree; heavy CI running once' : '⚠️ PRs still in draft with blockers — manual review needed')
 
 return {
   feature:       preflight.featureTitle || specDir,
   subprojects,
   qaAttempts:    qaAttempt,
+  localReviewClear,
   prs:           openedPRs.map(p => p.url),
   reviewAllClear,
   message: reviewAllClear
-    ? 'All PRs have no blockers. Review and approve manually to merge to develop.'
+    ? `Local review cleared the blockers before any PR (0 CI in the loop); the CI review agreed and the PRs are ready. Approve manually to merge to ${PR_TARGET}.`
     : 'Blockers persisted after the max cycles. Check the PRs manually.',
 }

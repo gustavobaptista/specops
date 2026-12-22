@@ -1,6 +1,6 @@
 <svg viewBox="0 0 1200 600" xmlns="http://www.w3.org/2000/svg" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif" role="img" aria-labelledby="t d">
   <title id="t">SpecOps — repository map</title>
-  <desc id="d">Directory layout of SpecOps: agents (the fifteen roles, including the board), workflows (the orchestrator), commands, templates (including the single project-profile that drives everything and the board's charter), hooks, examples and docs.</desc>
+  <desc id="d">Directory layout of SpecOps: agents (the fifteen roles, including the board), workflows (the pipeline and the local review loop), commands, templates (including the single project-profile that drives everything and the board's charter), hooks, examples and docs.</desc>
 
   <rect x="6" y="6" width="1188" height="588" rx="18" fill="#0D1117" stroke="#30363D" stroke-width="1.5"/>
 
@@ -25,10 +25,10 @@
 
     <!-- workflows -->
     <text x="70" y="314"><tspan fill="#484F58">├── </tspan><tspan fill="#58A6FF">workflows/</tspan><tspan x="580" fill="#8B949E">deterministic orchestrator</tspan></text>
-    <text x="70" y="336"><tspan fill="#484F58">│   └── </tspan><tspan fill="#C9D1D9">feature-pipeline.js</tspan><tspan x="580" fill="#8B949E">gates · QA retry · review loop</tspan></text>
+    <text x="70" y="336"><tspan fill="#484F58">│   └── </tspan><tspan fill="#C9D1D9">feature-pipeline.js · review-loop.js</tspan><tspan x="580" fill="#8B949E">gates · QA retry · local review → draft PR</tspan></text>
 
     <!-- commands -->
-    <text x="70" y="358"><tspan fill="#484F58">├── </tspan><tspan fill="#58A6FF">commands/</tspan><tspan x="580" fill="#8B949E">/sdd-init · /sdd-run · /sdd-feature · /sdd-board</tspan></text>
+    <text x="70" y="358"><tspan fill="#484F58">├── </tspan><tspan fill="#58A6FF">commands/</tspan><tspan x="580" fill="#8B949E">/sdd-{init, run, feature, review, board}</tspan></text>
 
     <!-- templates -->
     <text x="70" y="380"><tspan fill="#484F58">├── </tspan><tspan fill="#58A6FF">templates/</tspan><tspan x="580" fill="#C9D1D9">copied into your repo</tspan></text>
@@ -45,5 +45,5 @@
   <!-- footer -->
   <line x1="60" y1="548" x2="1140" y2="548" stroke="#21262D"/>
   <text x="60" y="572" font-size="13" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#8B949E">github.com/gustavobaptista/specops</text>
-  <text x="1140" y="572" font-size="13" fill="#8B949E" text-anchor="end">15 agents · 4 commands · tiered CI · zero stack assumptions</text>
+  <text x="1140" y="572" font-size="13" fill="#8B949E" text-anchor="end">15 agents · 5 commands · draft-first CI · zero stack assumptions</text>
 </svg>

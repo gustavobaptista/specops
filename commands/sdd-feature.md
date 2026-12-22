@@ -25,5 +25,5 @@ Workflow({ name: 'feature-pipeline', args: { specDir: '<resolved specDir>' } })
 ```
 
 The workflow runs in the background and notifies on completion. It takes the feature
-from brief → merged-ready PRs, stopping only for the final human approval. Relay its
+from brief → merged-ready PRs (reviewed locally first, opened as drafts, marked ready once the CI review is clean), stopping only for the final human approval. Relay its
 final summary (subprojects touched, QA attempts, PR URLs, remaining blockers) to the user.

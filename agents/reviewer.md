@@ -1,6 +1,6 @@
 ---
 name: reviewer
-description: The squad's reviewer. Automated PR reviewer triggered by CI (GitHub Action) on every opened or updated pull request. Detects which subproject(s) the diff touches, applies that subproject's required idioms plus the constitution's non-negotiables, finds programmatic bugs and violated patterns, and posts a structured, machine-readable review on the PR via the GitHub API (gh). Stack-agnostic: reads the project profile at runtime.
+description: The squad's reviewer. Two modes — REMOTE (default): automated PR reviewer triggered by CI on every opened or updated pull request, drafts included; LOCAL: reviews a branch's local commits before the push or the PR (invoked by /sdd-review, the review-loop workflow and the pipeline's pre-PR gate), runs the CI commands for parity and returns findings without posting anything. Detects which subproject(s) the diff touches, applies that subproject's required idioms plus the constitution's non-negotiables, finds programmatic bugs and violated patterns, and posts a structured, machine-readable review on the PR via the GitHub API (gh). Stack-agnostic: reads the project profile at runtime.
 tools: Bash, Read, Glob, Grep
 model: sonnet
 memory: project
@@ -36,6 +36,52 @@ PR_NUMBER   — pull request number
 REPO        — owner/repo (e.g. acme/backend)
 BASE_BRANCH — target branch (per the profile's GitFlow, usually develop)
 ```
+
+---
+
+## Two modes
+
+| Mode | Invoked by | Input | Output |
+|---|---|---|---|
+| **Remote** (default) | CI (`reviewer.yml`) | `PR_NUMBER`, `REPO`, `BASE_BRANCH` | review posted on the PR (Steps 1–6) |
+| **Local** (pre-push / pre-PR) | `/sdd-review`, the `review-loop` workflow, `feature-pipeline` GATE 5.5 | `REPO_DIR`, `BRANCH`, `BASE_BRANCH` — no `PR_NUMBER` | findings **returned** to the caller; nothing posted |
+
+Local mode exists to save CI: reviewing and fixing **before** the push (or before the PR
+exists) means the agentic review and the heavy CI run once, on a branch that already passes —
+instead of once per fix round. The analysis rules (Steps 2–4) are identical in both modes.
+
+### Local mode — steps
+
+```bash
+git -C <REPO_DIR> fetch origin            # only to refresh the comparison base
+# Review the LOCAL branch (it may hold commits not pushed yet):
+git -C <REPO_DIR> diff origin/<BASE_BRANCH>...<BRANCH>
+# Full content of a changed file, beyond the diff:
+git -C <REPO_DIR> show <BRANCH>:<path>
+```
+
+1. Detect the subproject(s) from the paths (Step 2) and apply the same rules (Step 3), then
+   classify (Step 4).
+2. **CI parity.** Read the repo's CI workflow(s) (the profile's Quality gates name them; by
+   default `.github/workflows/validate.yml`) and run **the same commands locally** — lint,
+   build, test/coverage — in an isolated, detached worktree so the caller's checkout stays
+   untouched. Use a path **without slashes** (replace `/` in the branch name with `-`):
+   ```bash
+   WT=<worktreeRoot>/review-<branch-without-slashes>
+   git -C <REPO_DIR> worktree prune
+   git -C <REPO_DIR> worktree add --detach "$WT" <BRANCH>
+   cd "$WT" && <the CI commands>
+   git -C <REPO_DIR> worktree remove "$WT" --force
+   ```
+   Do not `--force`-remove a worktree that already exists with content before you start:
+   that is someone's unsaved work — stop and report it. Any CI command that fails is a
+   **[BLOCKER]** (CI would fail the PR the same way). If a changed file sits outside the CI's
+   scope, say so: parity can pass without covering it, and the rule analysis is the only net.
+3. **Never** run `gh pr review`, `gh pr comment` or `git push`. Return the findings in the shape
+   the caller asked for (blockers with file, line and fix; suggestions; whether CI parity passed).
+   If there are no blockers, say so explicitly.
+
+The rest of this document (Steps 1, 5 and 6) describes **Remote** mode.
 
 ---
 

@@ -38,7 +38,7 @@
 
   <!-- QA + review loop: reviewer (c8) back to implementer (c6) -->
   <path d="M995 340 C 995 372, 743 372, 743 342" fill="none" stroke="#8B949E" stroke-width="2" stroke-dasharray="5 5" marker-end="url(#arrm)"/>
-  <text x="869" y="376" font-size="13" fill="#8B949E" text-anchor="middle">auto QA + review loop · fixes on the existing branch</text>
+  <text x="869" y="389" font-size="13" fill="#8B949E" text-anchor="middle">QA + local review loop · draft PR until clean</text>
 
   <!-- measurement loop (secondary): shipped PR → analyst readout → next discovery -->
   <path d="M1104 306 V398 Q1104 408 1094 408 H80 Q70 408 70 398 V308" fill="none" stroke="#484F58" stroke-width="1.5" stroke-dasharray="2 4" stroke-linecap="round" marker-end="url(#arrd)"/>

@@ -60,10 +60,32 @@ the action. Don't "simplify" them back to the action on PR triggers; it won't ru
    - `branches:` — which base branches trigger a review (fewer = cheaper).
    - `paths-ignore:` — skip docs-only PRs.
    - `CI_AGENT_MODEL` — a smaller model is cheaper per review.
-   - draft-skip + `cancel-in-progress` are on by default (don't pay for drafts or
-     superseded pushes).
+   - promotion skip + `cancel-in-progress` on push are on by default (don't re-review
+     promotion PRs or pay for superseded pushes).
+4. Add `if: ${{ !github.event.pull_request.draft }}` (and the `ready_for_review` trigger)
+   to every **heavy** job — `validate.yml` already has it. See *Draft = review phase* below.
 
 That's it — open a PR to a watched branch and the `reviewer` posts a verdict.
+
+### Draft = review phase
+
+Every PR opens as a **draft** (`gh pr create --draft`) — the pipeline does this for you.
+
+| PR state | `reviewer.yml` | heavy CI (`validate.yml`, e2e, builds) |
+|---|---|---|
+| draft | runs on open and on **every push** | skipped |
+| ready | skipped if the bot already reviewed this exact commit; runs on every later push | runs |
+
+The loop is: open as draft → fix until the review has **no blockers** → `gh pr ready <n>`
+→ heavy CI runs **once**, on code that already passed review. Opening as ready makes the
+heavy CI re-run on every fix round, and you lose the saving.
+
+Two consequences worth knowing:
+- `gh pr ready --undo && gh pr ready` does **not** re-review the same commit. To force it,
+  `gh run rerun <id>` of the last push-triggered run, or push an empty commit.
+- Even cheaper: run [`/sdd-review`](../commands/sdd-review.md) **before** opening the PR. It
+  reviews and fixes the branch locally (CI parity included) at zero Actions cost, so the
+  draft review usually comes back clean on the first try.
 
 ---
 
@@ -123,7 +145,9 @@ examples show Node and Flutter), or let `/sdd-init` generate it from your profil
 | Automation level | profile + which yamls you install | the biggest switch |
 | Trigger branches | `reviewer.yml` `branches:` | fewer PRs reviewed |
 | `paths-ignore` | `reviewer.yml` | skip docs/config-only PRs |
-| Draft skip | `reviewer.yml` `if:` | no review on draft PRs |
+| Draft = review phase | `if:` on heavy jobs | heavy CI runs once, after the review is clean |
+| Already-reviewed skip | `reviewer.yml` step | marking ready doesn't pay for a second review |
+| Local review first | `/sdd-review` | most fix rounds happen at zero Actions cost |
 | `cancel-in-progress` | concurrency block | no paying for superseded pushes |
 | `CI_AGENT_MODEL` | env in each agentic yaml | cheaper model = fewer tokens |
 | `timeout-minutes` | each job | hard ceiling on a runaway run |

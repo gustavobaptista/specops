@@ -40,11 +40,21 @@ are personas, not phases — the slash commands (verbs) are a separate namespace
    *and* a behavior test (plus the ui-spec's checklist for UI features and every
    event of the analytics-spec). Rejections
    bounce back to only the affected implementer, with the exact gap.
-8. **reviewer** — runs automatically on each PR (GitHub Action). Detects the
-   subproject from the diff, applies that subproject's rules, and posts a structured
-   review with machine-readable blockers.
-9. **review loop** — the orchestrator reads the review, dispatches surgical fixes to
-   the existing branch, and re-checks — up to N cycles.
+8. **reviewer, locally** — before any PR exists, the reviewer runs in **Local mode** on
+   each branch: same rules as on a PR, plus the repo's CI commands run locally (parity).
+   Blockers go back to the implementer, fixed and pushed — a branch without a PR fires no
+   CI, so this loop costs **zero Actions**.
+9. **draft PRs** — every PR opens as a **draft**. In draft only the agentic review runs
+   (on every push); the heavy CI waits.
+10. **reviewer, on the PR** — the CI reviewer confirms. A blocker here (a rule the local pass
+    missed) gets a surgical fix on the existing branch while it is still a draft; once there
+    are no blockers the PR is marked **ready** and the heavy CI runs **once**, on code that
+    already passed review.
+
+> **Draft = review phase.** The order matters for cost: review and fix while the PR is a
+> draft (cheap — only the review re-runs), heavy CI once at the end. Opening as ready makes
+> the heavy CI re-run on every fix round. Outside the pipeline, `/sdd-review` runs the same
+> local loop on any branch before you push. Details: [`ci-setup.md`](ci-setup.md#draft--review-phase).
 
 ## The measurement loop
 

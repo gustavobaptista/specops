@@ -81,6 +81,7 @@
 
 - **Required spec sections:** Overview, Scope, Flow, Architecture, Security, Implementation Order
 - **Coverage target / CI gate:** 80% global goal, 65% diff-aware gate
+- **CI workflows to mirror locally:** `.github/workflows/validate.yml` (per subproject dir)
 - **QA gate:** every business rule in the spec must be implemented AND covered by a behavior test before a PR opens.
 - **Definition of done:** code + tests green, lint clean, spec rules traceable, PR opened to `develop`.
 
@@ -227,7 +228,7 @@ Anomaly thresholds:
 ## CI / Automation
 
 - **Automation level:** review
-- **Review triggers:** base branches `[main, staging]`; skip draft PRs: yes; path-ignore: `[**/*.md, docs/**]`
+- **Review triggers:** base branches `[develop, staging, main]`; drafts: review-only (heavy CI on ready); path-ignore: `[**/*.md, docs/**]`
 - **CI agent model:** claude-sonnet-4-6
 - **Auto-fix (full only):** severities `[low]`; schedule weekly; max issues/run 3; skip-if-idle: yes
 - **Timeouts:** review 10m; fix 25m

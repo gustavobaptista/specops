@@ -8,6 +8,9 @@ name: Validate (CI)
 
 on:
   pull_request:
+    # `ready_for_review` on top of the defaults: drafts skip this job (see `if:` below),
+    # so leaving draft has to trigger the workflow.
+    types: [opened, synchronize, reopened, ready_for_review]
     branches: [develop, staging, main]
 
 concurrency:
@@ -17,6 +20,10 @@ concurrency:
 jobs:
   validate:
     name: Lint · Build · Test
+    # DRAFT = REVIEW PHASE: only the agentic reviewer runs on drafts. The heavy CI waits
+    # until the PR is marked ready, so the fix rounds of the review don't re-run it.
+    # Keep the same `if:` on any other heavy job (e2e, mobile builds…).
+    if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
