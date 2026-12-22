@@ -116,6 +116,13 @@ profile at runtime and assumes no stack:
 
 Still to add: broader real-world testing across stacks.
 
+## Contributing
+
+Adding or porting a role? Follow [`docs/porting-guide.md`](docs/porting-guide.md) — its
+checklist lists every place a role must appear. `node scripts/check-consistency.mjs` (run
+in CI on every push) fails when one is missing, when a link breaks, or when a workflow
+references an agent that doesn't exist.
+
 ## License
 
 MIT — see [LICENSE](LICENSE).

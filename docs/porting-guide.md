@@ -48,8 +48,36 @@ at runtime and carry **no `mcpServers:` frontmatter**, so the plugin stays vendo
 
 The deterministic `feature-pipeline` workflow calls agents by `agentType` (`architect`,
 `planner`, `qa`). If you add a pipeline stage, call your new agent the same way and give
-it a phase in the workflow's `meta`. On-demand agents (like `auditor`) need no wiring —
-they're invoked directly or by `/sdd-run`.
+it a phase in the workflow's `meta`. On-demand agents get their own slash command (a verb,
+like `/sdd-board` for the board seats) so people can find and run them.
+
+## Checklist — where a role must appear
+
+A role is only part of the squad when it shows up everywhere a reader or the orchestrator
+looks for it. When you add or rename an agent, update all of these:
+
+| Where | What |
+|---|---|
+| `agents/<name>.md` | frontmatter `name` = file name, `description`, `tools`, `model`; a **Step 0** that loads `.claude/project-profile.md` |
+| an entry point | a workflow (`agentType: '<name>'`) or a command in `commands/` that invokes it |
+| `README.md` | the role in the status list (and any "the N roles" count) |
+| `docs/methodology.md` | the squad / operational / board tables |
+| `assets/hero.svg` | a chip in the pipeline, ON DEMAND or BOARD row |
+| `assets/structure.svg` | the `agents/` group and the "N agents" footer |
+
+New command? It goes in `README.md` and in the `commands/` line of `assets/structure.svg`.
+New workflow? Its `meta.name` = file name, and it is listed under `workflows/` in the map.
+
+Then run the check — CI runs it on every push and PR:
+
+```
+node scripts/check-consistency.mjs
+node --test scripts/check-consistency.test.mjs
+```
+
+It also catches broken relative links and leaked origin-project names or local paths. An
+agent that genuinely has no entry point yet goes in `KNOWN_GAPS` (in the script) with a
+reason; the check fails once it gets wired and is still listed, so the list stays honest.
 
 ## Validating genericity
 

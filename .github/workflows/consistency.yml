@@ -1,0 +1,27 @@
+name: Consistency
+
+# Plain CI for the SpecOps repo itself (not a template, no Claude, no token cost):
+# every role appears everywhere it should, references resolve, links work, nothing leaks.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Squad consistency
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check
+        run: node scripts/check-consistency.mjs
+      - name: Self-test
+        run: node --test scripts/check-consistency.test.mjs
